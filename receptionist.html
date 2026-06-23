@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Queue Cure — Receptionist Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="receptionist-body">
+
+<!-- Ambient background particles -->
+<canvas id="bgCanvas"></canvas>
+
+<!-- Header -->
+<header class="app-header">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <circle cx="14" cy="14" r="12" stroke="currentColor" stroke-width="2"/>
+        <path d="M14 8v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="14" cy="14" r="2" fill="currentColor"/>
+      </svg>
+    </div>
+    <span class="logo-text">Queue<strong>Cure</strong></span>
+  </div>
+  <div class="header-status">
+    <div class="live-dot"></div>
+    <span>Live Dashboard</span>
+    <div class="view-toggle">
+      <a href="receptionist.html" class="toggle-btn active">Receptionist</a>
+      <a href="patient.html" class="toggle-btn">Patient View</a>
+    </div>
+  </div>
+  <div class="header-time" id="headerTime"></div>
+</header>
+
+<!-- Main Layout -->
+<main class="receptionist-main">
+
+  <!-- LEFT: Stats Row + Add Patient -->
+  <aside class="left-panel">
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card" id="statTotal">
+        <div class="stat-value" id="totalCount">0</div>
+        <div class="stat-label">Total Today</div>
+        <div class="stat-sparkline"></div>
+      </div>
+      <div class="stat-card" id="statWaiting">
+        <div class="stat-value" id="waitingCount">0</div>
+        <div class="stat-label">Waiting</div>
+      </div>
+      <div class="stat-card" id="statSeen">
+        <div class="stat-value" id="seenCount">0</div>
+        <div class="stat-label">Seen</div>
+      </div>
+    </div>
+
+    <!-- Consultation Time -->
+    <div class="config-card">
+      <div class="config-label">Avg. Consultation Time</div>
+      <div class="time-stepper">
+        <button class="stepper-btn" id="timeDown" aria-label="Decrease time">−</button>
+        <div class="time-display">
+          <span id="consultTime">10</span>
+          <span class="time-unit">min</span>
+        </div>
+        <button class="stepper-btn" id="timeUp" aria-label="Increase time">+</button>
+      </div>
+      <div class="config-hint">Affects all estimated wait calculations</div>
+    </div>
+
+    <!-- Add Patient Form -->
+    <div class="add-patient-card">
+      <h2 class="card-title">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2 14c0-3.314 2.686-5 6-5s6 1.686 6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Register Patient
+      </h2>
+      <div class="form-group">
+        <label class="form-label" for="patientName">Patient Name</label>
+        <input type="text" id="patientName" class="form-input" placeholder="Enter full name" autocomplete="off"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="patientAge">Age</label>
+          <input type="number" id="patientAge" class="form-input" placeholder="—" min="1" max="120"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="patientGender">Gender</label>
+          <select id="patientGender" class="form-input form-select">
+            <option value="">—</option>
+            <option value="M">Male</option>
+            <option value="F">Female</option>
+            <option value="O">Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="chiefComplaint">Chief Complaint</label>
+        <input type="text" id="chiefComplaint" class="form-input" placeholder="e.g. Fever, Checkup…" autocomplete="off"/>
+      </div>
+      <button class="add-btn" id="addPatientBtn">
+        <span class="btn-text">Add to Queue</span>
+        <span class="btn-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </span>
+      </button>
+    </div>
+
+    <!-- Call Next -->
+    <button class="call-next-btn" id="callNextBtn">
+      <div class="call-next-inner">
+        <div class="call-next-pulse"></div>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Call Next Patient</span>
+      </div>
+    </button>
+
+  </aside>
+
+  <!-- RIGHT: Queue Table -->
+  <section class="right-panel">
+    <div class="queue-header">
+      <h2 class="queue-title">Today's Queue</h2>
+      <div class="queue-meta">
+        <span id="currentTokenDisplay">Now Serving: <strong id="currentTokenNum">—</strong></span>
+        <button class="clear-btn" id="clearAllBtn">Reset Day</button>
+      </div>
+    </div>
+
+    <!-- Now Serving Banner -->
+    <div class="now-serving-banner" id="nowServingBanner" style="display:none">
+      <div class="serving-label">NOW SERVING</div>
+      <div class="serving-token" id="servingToken">—</div>
+      <div class="serving-name" id="servingName">—</div>
+    </div>
+
+    <!-- Queue List -->
+    <div class="queue-container" id="queueContainer">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none"><rect x="8" y="12" width="32" height="28" rx="4" stroke="currentColor" stroke-width="2"/><path d="M16 12V9a2 2 0 012-2h12a2 2 0 012 2v3" stroke="currentColor" stroke-width="2"/><path d="M18 24h12M18 31h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <p>No patients yet today</p>
+        <span>Register the first patient to begin</span>
+      </div>
+      <div class="queue-list" id="queueList"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"></div>
+
+<!-- Confirmation Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3 class="modal-title" id="modalTitle">Reset Queue?</h3>
+    <p class="modal-body" id="modalBody">This will clear all patients and reset the day. This cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="modal-cancel" id="modalCancel">Cancel</button>
+      <button class="modal-confirm" id="modalConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script src="queue-core.js"></script>
+<script src="receptionist.js"></script>
+</body>
+</html>

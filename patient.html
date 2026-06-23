@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Queue Cure — Patient Waiting Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="patient-body">
+
+<canvas id="bgCanvas"></canvas>
+
+<!-- Header -->
+<header class="app-header">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <circle cx="14" cy="14" r="12" stroke="currentColor" stroke-width="2"/>
+        <path d="M14 8v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="14" cy="14" r="2" fill="currentColor"/>
+      </svg>
+    </div>
+    <span class="logo-text">Queue<strong>Cure</strong></span>
+  </div>
+  <div class="header-status">
+    <div class="live-dot"></div>
+    <span>Waiting Room</span>
+    <div class="view-toggle">
+      <a href="receptionist.html" class="toggle-btn">Receptionist</a>
+      <a href="patient.html" class="toggle-btn active">Patient View</a>
+    </div>
+  </div>
+  <div class="header-time" id="headerTime"></div>
+</header>
+
+<main class="patient-main">
+
+  <!-- Hero: Now Serving -->
+  <div class="patient-hero">
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+      <div class="now-calling-label">NOW CALLING</div>
+      <div class="hero-token-wrapper">
+        <div class="hero-token-ring">
+          <svg class="ring-svg" viewBox="0 0 200 200">
+            <circle class="ring-track" cx="100" cy="100" r="88"/>
+            <circle class="ring-progress" cx="100" cy="100" r="88" id="ringProgress"/>
+          </svg>
+          <div class="hero-token-num" id="heroCurrentToken">—</div>
+        </div>
+      </div>
+      <div class="hero-patient-name" id="heroPatientName">Waiting for first patient…</div>
+    </div>
+  </div>
+
+  <!-- Info Cards Row -->
+  <div class="patient-info-row">
+    <div class="info-card">
+      <div class="info-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 11h16M13 5l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="info-value" id="tokensAhead">0</div>
+      <div class="info-label">Ahead of you</div>
+    </div>
+    <div class="info-card highlight-card">
+      <div class="info-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="9" stroke="currentColor" stroke-width="2"/><path d="M11 7v4l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="info-value" id="estWait">0 min</div>
+      <div class="info-label">Est. Wait Time</div>
+    </div>
+    <div class="info-card">
+      <div class="info-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="3" y="4" width="16" height="15" rx="2" stroke="currentColor" stroke-width="2"/><path d="M9 11l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="info-value" id="totalWaiting">0</div>
+      <div class="info-label">In Queue</div>
+    </div>
+  </div>
+
+  <!-- Queue Visual -->
+  <div class="queue-visual-card">
+    <div class="queue-visual-header">
+      <h2>Queue Status</h2>
+      <div class="auto-refresh-badge">
+        <div class="refresh-spin"></div>
+        Auto-updating
+      </div>
+    </div>
+    <div class="patient-queue-list" id="patientQueueList">
+      <div class="empty-state-patient" id="patientEmptyState">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="1.5"/><path d="M20 13v7l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <p>Queue is empty</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alert for when called -->
+  <div class="your-turn-alert" id="yourTurnAlert" style="display:none">
+    <div class="alert-pulse"></div>
+    <div class="alert-content">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 3l2.5 7.5H24l-6.5 4.5 2.5 7.5L14 18l-6 4.5 2.5-7.5L4 10.5h7.5L14 3z" fill="currentColor"/></svg>
+      <div>
+        <div class="alert-title">Your Turn!</div>
+        <div class="alert-sub" id="alertSub">Please proceed to the consultation room</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="queue-core.js"></script>
+<script src="patient.js"></script>
+</body>
+</html>
